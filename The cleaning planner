@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cozy Clean Planner</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;background:#FDF6E3;margin:0;padding:20px;color:#4A4A4A}
+.container{max-width:600px;margin:0 auto}
+h1{color:#7A9E7A;text-align:center;font-size:1.8rem}
+.card{background:white;padding:20px;border-radius:15px;margin:15px 0;box-shadow:0 4px 10px rgba(0,0,0,0.1)}
+.tabs{display:flex;gap:10px;margin-bottom:20px;overflow-x:auto}
+.tab{flex:1;background:#A8C5A8;color:white;border:none;padding:12px;border-radius:20px;font-weight:bold;min-width:80px}
+.tab.active{background:#7A9E7A}
+input{width:100%;padding:12px;border:2px solid #A8C5A8;border-radius:10px;margin:10px 0;font-size:16px}
+button{background:#F4D1D9;border:none;padding:12px 24px;border-radius:10px;color:#4A4A4A;font-weight:bold;width:100%;margin:5px 0}
+.task{display:flex;align-items:center;gap:10px;padding:12px;background:#FDF6E3;margin:8px 0;border-radius:8px}
+.checkbox{width:24px;height:24px;border:3px solid #A8C5A8;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.checkbox.checked{background:#A8C5A8;color:white}
+.completed{text-decoration:line-through;opacity:0.6}
+.view{display:none}
+.view.active{display:block}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🧹 Cozy Clean</h1>
+<div class="tabs">
+<button class="tab active" onclick="show('daily')">Daily</button>
+<button class="tab" onclick="show('monthly')">Monthly</button>
+<button class="tab" onclick="show('routines')">Routines</button>
+</div>
+
+<div id="daily" class="view active">
+<div class="card">
+<h3>📅 Today's Tasks</h3>
+<div id="taskList"></div>
+<input type="text" id="newTask" placeholder="Add task...">
+<button onclick="addTask()">Add Task ✨</button>
+</div>
+</div>
+
+<div id="monthly" class="view">
+<div class="card">
+<h3>🏠 This Week's Zone</h3>
+<p><strong>Kitchen:</strong> Clean appliances, organize pantry</p>
+<button onclick="check(this)">Mark Complete ✅</button>
+</div>
+</div>
+
+<div id="routines" class="view">
+<div class="card">
+<h3>🌅 Morning</h3>
+<div class="task"><div class="checkbox" onclick="toggle(this)"></div>Make bed</div>
+<div class="task"><div class="checkbox" onclick="toggle(this)"></div>10-min tidy</div>
+</div>
+</div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem('tasks')||'[]');
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));event.target.classList.add('active');if(id=='daily')render()}
+function render(){document.getElementById('taskList').innerHTML=tasks.map((t,i)=>`<div class="task ${t.done?'completed':''}"><div class="checkbox ${t.done?'checked':''}" onclick="done(${i})">${t.done?'✓':''}</div>${t.text}<button onclick="del(${i})" style="margin-left:auto;background:#ff6b6b;color:white;width:auto;padding:5px 10px">×</button></div>`).join('')}
+function addTask(){let v=document.getElementById('newTask').value;if(v){tasks.push({text:v,done:false});localStorage.setItem('tasks',JSON.stringify(tasks));document.getElementById('newTask').value='';render()}}
+function done(i){tasks[i].done=!tasks[i].done;localStorage.setItem('tasks',JSON.stringify(tasks));render()}
+function del(i){tasks.splice(i,1);localStorage.setItem('tasks',JSON.stringify(tasks));render()}
+function toggle(el){el.classList.toggle('checked');el.textContent=el.classList.contains('checked')?'✓':'';el.parentElement.classList.toggle('completed')}
+function check(btn){btn.textContent='Completed! 🎉';btn.style.background='#A8C5A8';btn.style.color='white'}
+render()
+</script>
+</body>
+</html>
